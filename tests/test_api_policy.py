@@ -16,10 +16,10 @@ from pathlib import Path
 import pytest
 
 from witness_agent import EpisodeAborted, EpisodeLimits, run_episode
-from witness_agent import evaluate_api
+from witness_agent import evaluate, evaluate_api
 from witness_agent.api_policy import (OpenRouterPolicy, ProviderPolicyError, RequestPlan, normalize_provider,
                                       plan_request, read_stream)
-from witness_agent.episode import Completion
+from witness_agent.episode import Completion, Task
 from witness_agent.http_policy import PolicyError, PreflightError, encode_body
 from witness_agent.journal import JournalPolicy, ResumeMismatch, prompt_digest, read_journal
 from witness_agent.loop import TRUNCATED_NOTICE
@@ -397,6 +397,39 @@ def test_a_journal_whose_prompts_changed_refuses_to_replay(tmp_path):
     JournalPolicy(Counting([completion("<keep/>")]), path)("S", "U1")
     with pytest.raises(ResumeMismatch):
         JournalPolicy(Counting([]), path)("S", "U2")
+
+
+@pytest.mark.parametrize("partial_trace", [False, True], ids=["missing-trace", "partial-trace"])
+def test_resume_rebuilds_an_interrupted_trace_without_asking_the_policy_again(tmp_path, monkeypatch, partial_trace):
+    task = Task("tw01", 1, 1)
+    path = evaluate_api.journal_path(tmp_path, task.game_id, 0)
+    inner = Counting([completion("<plan>4,4,1,3,3,1,4,4,5</plan>")])
+
+    def policy_for(game_id, seed):
+        return JournalPolicy(inner, path)
+
+    def interrupted_trace(result, directory):
+        if partial_trace:
+            directory.mkdir(parents=True)
+            (directory / "calls.jsonl").write_text('{"index":', encoding="utf-8")
+        raise RuntimeError("interrupted while writing the trace")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(evaluate, "write_trace", interrupted_trace)
+        with pytest.raises(RuntimeError, match="interrupted while writing the trace"):
+            evaluate_api.run([task], [0], policy_for, tmp_path, resume=False)
+
+    [outcome] = evaluate_api.run([task], [0], policy_for, tmp_path, resume=True)
+    assert inner.calls == 1
+    assert outcome.levels_beaten == 1 and outcome.stop_reason == "max_levels"
+    totals = evaluate_api.run_completion_totals(tmp_path, [task], [0])
+    assert totals["calls"] == 1 and totals["cost"] == pytest.approx(0.01)
+    trace = tmp_path / "traces" / "tw01" / "seed0"
+    [call] = [json.loads(line) for line in (trace / "calls.jsonl").read_text().splitlines()]
+    assert call["response"] == read_journal(path)[0]["completion"]["text"]
+    steps = [json.loads(line) for line in (trace / "steps.jsonl").read_text().splitlines()]
+    assert [s["action"] for s in steps] == [4, 4, 1, 3, 3, 1, 4, 4, 5]
+    assert json.loads((trace / "summary.json").read_text())["levels_completed"] == 1
 
 
 def test_an_unfinished_last_journal_line_is_dropped(tmp_path):
