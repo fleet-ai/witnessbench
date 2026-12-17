@@ -924,6 +924,24 @@ def test_the_output_files_keep_non_ascii_text_and_write_a_lone_surrogate_as_its_
     assert (tmp_path / "results.txt").read_bytes() == "é \\ud83d\n".encode("utf-8")
 
 
+@pytest.mark.parametrize("existing", [False, True], ids=["new-record", "existing-record"])
+def test_an_interrupted_json_write_does_not_publish_a_partial_record(tmp_path, monkeypatch, existing):
+    path = tmp_path / "episode.json"
+    previous = b'{"complete": true}\n'
+    if existing:
+        path.write_bytes(previous)
+
+    def interrupted_write(destination, text):
+        destination.write_bytes(text.encode("utf-8")[:5])
+        raise OSError("interrupted write")
+
+    monkeypatch.setattr(evaluate, "write_utf8", interrupted_write)
+    with pytest.raises(OSError, match="interrupted write"):
+        evaluate.write_json(path, {"complete": False})
+    assert path.read_bytes() == previous if existing else not path.exists()
+    assert sorted(p.name for p in tmp_path.iterdir()) == ([path.name] if existing else [])
+
+
 def test_an_error_text_with_a_lone_surrogate_is_written_to_the_episode_record_as_a_json_escape(tmp_path):
     def raising_policy(system: str, user: str) -> str:
         raise RuntimeError("bad \ud83d text")

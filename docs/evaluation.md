@@ -121,6 +121,9 @@ The check fails when the model has no zero-data-retention endpoint, or when an a
 - `--resume` continues a run in the same `--out` directory. Completed episodes are kept, and every other one is
   played again from the start, its journal answering the calls already made (each replayed call must carry exactly
   the prompts it was recorded with).
+  The episode record is published by atomic replacement after trace writing. An interruption during either write
+  leaves no new completed record, so resume replays the journal and rebuilds the trace without requesting those
+  replies again. Trace write errors that are logged without stopping the episode still leave its record intact.
 - Resume a run with the command that started it plus `--resume`: nothing checks that the model, the options and the
   task rows are the same, and `results.json` records the settings of the resuming command.
 - The output directory also receives what `witness_agent.evaluate` writes. `results.json` records the request as

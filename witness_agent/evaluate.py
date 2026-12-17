@@ -26,6 +26,7 @@ import json
 import logging
 import statistics
 import sys
+import tempfile
 import threading
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
@@ -157,8 +158,8 @@ def play_episodes(pairs: Sequence[tuple[Task, int]], games: Sequence[WitnessGame
     """Play the episode of every (task, seed) of `pairs`, with the game and the policy of the same index, at once,
     one thread each, and return their records in the order of `pairs`.
 
-    Each episode writes its record to `out_dir/episodes/<game_id>_seed<seed>.json` when it ends and then, if
-    `write_traces`, its trace to `out_dir/traces/<game_id>/seed<seed>/`. An episode that aborts is recorded with
+    Each episode writes its trace to `out_dir/traces/<game_id>/seed<seed>/` if `write_traces`, then publishes its
+    record at `out_dir/episodes/<game_id>_seed<seed>.json`. An episode that aborts is recorded with
     its error and logged with the full traceback; it does not stop the other episodes. A trace that cannot be
     written (an `OSError` or a `ValueError`) is logged with its traceback and changes nothing else. Any other
     exception, e.g. a record that cannot be written, is raised once every episode has ended (with several, the one
@@ -193,7 +194,7 @@ def play_episodes(pairs: Sequence[tuple[Task, int]], games: Sequence[WitnessGame
 
 def _play(task: Task, seed: int, game: WitnessGame, policy: Policy, out_dir: Path, *,
           write_traces: bool) -> EpisodeOutcome:
-    """Play one episode, write its record and then its trace (logging a trace that cannot be written), log its end,
+    """Play one episode, write its trace (logging a trace that cannot be written), publish its record, log its end,
     and return its record."""
     limits = EpisodeLimits(max_levels=task.max_levels, max_reflection_calls=task.max_reflection_calls)
     aborted: EpisodeAborted | None = None
@@ -204,13 +205,13 @@ def _play(task: Task, seed: int, game: WitnessGame, policy: Policy, out_dir: Pat
         aborted, result = exc, exc.partial
         error = f"{type(exc.__cause__).__name__}: {exc.__cause__}"
     outcome = EpisodeOutcome.from_result(task, result, error)
-    write_json(out_dir / "episodes" / f"{task.game_id}_seed{seed}.json", outcome.to_json())
     if write_traces:
         trace_dir = out_dir / "traces" / task.game_id / f"seed{seed}"
         try:
             write_trace(result, trace_dir)
         except (OSError, ValueError):
             logger.exception("%s seed %d: the trace could not be written to %s", task.game_id, seed, trace_dir)
+    write_json(out_dir / "episodes" / f"{task.game_id}_seed{seed}.json", outcome.to_json())
     if aborted is None:
         logger.info("%s seed %d: %d/%d levels beaten (%d reflection calls, %d steps, stop %s)", task.game_id,
                     seed, outcome.levels_beaten, _level_maximum(task, game), outcome.reflection_calls, outcome.steps,
@@ -307,8 +308,11 @@ def select_tasks(tasks: Sequence[Task], games: Sequence[str] | None, seeds: Sequ
 
 
 def write_json(path: Path, obj: object) -> None:
-    """Write `obj` as indented JSON (`write_utf8`)."""
-    write_utf8(path, json.dumps(obj, indent=2, ensure_ascii=False) + "\n")
+    """Write `obj` as indented JSON (`write_utf8`), replacing `path` only after the write completes."""
+    with tempfile.TemporaryDirectory(dir=path.parent, prefix=f".{path.name}-") as directory:
+        temporary = Path(directory) / path.name
+        write_utf8(temporary, json.dumps(obj, indent=2, ensure_ascii=False) + "\n")
+        temporary.replace(path)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
