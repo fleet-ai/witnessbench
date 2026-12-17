@@ -9,9 +9,10 @@ Official code for *Witness: Discovery, Deciphering, and Epiphany in Interactive 
 
 [Paper](https://arxiv.org/abs/2609.32208) · [Website](https://witnessbench.ai) · [Leaderboard](https://witnessbench.ai/#model-evals) · [Replays](https://witnessbench.ai/#demo) · [Play in your browser](https://witnessbench.ai/#play) · [Quick start](#-quick-start-no-model-or-api-key) · [Citation](#-citation)
 
-<img src="assets/teaser.gif" width="970" alt="Animation of four line-puzzle boards side by side. On each, a glowing path is drawn along the grid lines from a start node to the end node, level after level; each solved level flashes LEVEL CLEAR.">
+<img src="assets/medallion-mirage.gif" width="970" alt="Claude Opus 5.5 tries three paths on the first level of Medallion Mirage. The first two are rejected. The third isolates the top-left cell and solves the level.">
 
-<sub>Stored solutions of four training games, played on the real engine. The model reads the board as text and is never told the rule.</sub>
+<sub>Redrawn from a real replay of Claude Opus 5.5 on level 1 of Medallion Mirage. The model reads the board as text.<br>
+<a href="https://witnessbench.ai/viewer/?t=2474bea27f721fd6">Watch full replay</a> · <a href="https://witnessbench.ai/play/?g=medallion-mirage">Play it yourself</a></sub>
 
 </div>
 
@@ -38,6 +39,14 @@ every model plays through), the evaluators, and the reinforcement-learning (RL) 
   on [witnessbench.ai](https://witnessbench.ai).
 
 ## <img src="assets/witnessbench_icon.svg" height="22" alt=""> The benchmark
+
+<div align="center">
+
+<img src="assets/teaser.gif" width="970" alt="Animation of four line-puzzle boards side by side. On each, a glowing path is drawn along the grid lines from a start node to the end node, level after level; each solved level flashes LEVEL CLEAR.">
+
+<sub>Stored solutions of four training games, played on the real engine.</sub>
+
+</div>
 
 | Split | Games | Levels per game | In this repo | Use it for |
 |---|---|---|---|---|
