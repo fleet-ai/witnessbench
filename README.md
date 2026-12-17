@@ -40,14 +40,6 @@ every model plays through), the evaluators, and the reinforcement-learning (RL) 
 
 ## <img src="assets/witnessbench_icon.svg" height="22" alt=""> The benchmark
 
-<div align="center">
-
-<img src="assets/teaser.gif" width="970" alt="Animation of four line-puzzle boards side by side. On each, a glowing path is drawn along the grid lines from a start node to the end node, level after level; each solved level flashes LEVEL CLEAR.">
-
-<sub>Stored solutions of four training games, played on the real engine.</sub>
-
-</div>
-
 | Split | Games | Levels per game | In this repo | Use it for |
 |---|---|---|---|---|
 | Training | 22 + 5 | 10 | yes,&nbsp;[`data/train.jsonl`](data/train.jsonl),<br>[`data/train_r2.jsonl`](data/train_r2.jsonl) | RL training |
