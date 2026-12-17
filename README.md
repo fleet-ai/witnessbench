@@ -5,7 +5,7 @@
 **Can an agent discover the rules of a game it has never seen, just by playing it?**<br>
 Official code for *Witness: Discovery, Deciphering, and Epiphany in Interactive Puzzle Environments*
 
-[![arXiv 2609.32208](https://img.shields.io/badge/arXiv-2609.32208-B31B1B?logo=arxiv)](https://arxiv.org/abs/2609.32208) [![Website: witnessbench.ai](https://img.shields.io/badge/website-witnessbench.ai-blue)](https://witnessbench.ai) [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776ab?logo=python&logoColor=white)](pyproject.toml) [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
+[![Accepted at ICLR 2027](https://img.shields.io/badge/ICLR_2027-Accepted-238636)](https://iclr.cc/Conferences/2027) [![arXiv 2609.32208](https://img.shields.io/badge/arXiv-2609.32208-B31B1B?logo=arxiv)](https://arxiv.org/abs/2609.32208) [![Website: witnessbench.ai](https://img.shields.io/badge/website-witnessbench.ai-blue)](https://witnessbench.ai) [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776ab?logo=python&logoColor=white)](pyproject.toml) [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
 [Paper](https://arxiv.org/abs/2609.32208) · [Website](https://witnessbench.ai) · [Leaderboard](https://witnessbench.ai/#model-evals) · [Replays](https://witnessbench.ai/#demo) · [Play in your browser](https://witnessbench.ai/#play) · [Quick start](#-quick-start-no-model-or-api-key) · [Citation](#-citation)
 
@@ -31,6 +31,7 @@ every model plays through), the evaluators, and the reinforcement-learning (RL) 
 
 ## News
 
+- **2026-12:** 🎉 Our [paper introducing WitnessBench](https://arxiv.org/abs/2609.32208) was accepted at **ICLR 2027**.
 - **2026-10:** 🎉 code release: the 35 public games, the harness, the evaluators and the RL training code.
 - **2026-10:** 🏆 WitnessBench has joined Fireworks' [Specialized Intelligence Index (SII)](https://fireworks.ai/specialized-intelligence-index/ml-research/rule-discovery/witnessbench).
 - **2026-09:** 📄 paper on [arXiv](https://arxiv.org/abs/2609.32208); leaderboard, replays and two playable demo games
